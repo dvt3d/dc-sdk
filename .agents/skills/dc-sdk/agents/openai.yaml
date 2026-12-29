@@ -1,0 +1,4 @@
+interface:
+  display_name: "DC-SDK 开发与文档"
+  short_description: "维护 DC-SDK 公开接口、示例导航和 VitePress 文档"
+  default_prompt: "使用 $dc-sdk 核对本次 API 变更并同步示例和文档。"

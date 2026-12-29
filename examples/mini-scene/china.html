@@ -1,39 +1,62 @@
-<div id="viewer-container" class="viewer-container"></div>
-<script>
-  let viewer = undefined
-
-  function loadChinaLine(){
-    let layer_china  = new DC.VectorLayer('layer-china')
-    let chainData = new DC.GeoJsonLayer('china','examples/data/china.geojson')
-    let now = DC.JulianDate.now()
-    chainData.eachOverlay(entity => {
-      if(entity.polygon){
-        let positions = DC.Transform.transformCartesianArrayToWGS84Array(
-          entity.polygon.hierarchy.getValue(now).positions
-        )
-        let polyline = new DC.Polyline(positions)
-        polyline.setStyle({
-          material:new DC.PolylineFlickerMaterialProperty({
-            speed:10 * Math.random()
-          })
-        })
-        layer_china.addOverlay(polyline)
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>dc-example</title>
+    <script src="/libs/dc-sdk/dc.min.js"></script>
+    <link href="/libs/dc-sdk/dc.min.css" type="text/css" rel="stylesheet" />
+    <link href="../index.css" type="text/css" rel="stylesheet" />
+    <style>
+      .viewer-container {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
       }
-    })
-    viewer.addLayer(layer_china)
-  }
+    </style>
+  </head>
 
-      DC.config.baseUrl = '../libs/dc-sdk/resources/'
-      let viewer = new DC.Viewer('viewer-container')
-    let  baseLayer = DC.ImageryLayerFactory.createAMapImageryLayer({
-      style: 'img'
-    })
-     baseLayer.defaultBrightness = 0.05
-    viewer.addBaseLayer( baseLayer)
-    viewer.flyToPosition("112.25902819,29.43306223,8813200.25,355,-89.5",()=>{
-      loadChinaLine()
-    })
-  }
+  <body>
+    <div id="viewer-container" class="viewer-container"></div>
+    <script>
+      function loadChinaLine() {
+        let layer_china = new DC.VectorLayer('layer-china')
+        let chainData = new DC.GeoJsonLayer(
+          'china',
+          'examples/data/china.geojson'
+        )
+        let now = DC.JulianDate.now()
+        chainData.eachOverlay((entity) => {
+          if (entity.polygon) {
+            let positions = DC.Transform.transformCartesianArrayToWGS84Array(
+              entity.polygon.hierarchy.getValue(now).positions
+            )
+            let polyline = new DC.Polyline(positions)
+            polyline.setStyle({
+              material: new DC.PolylineFlickerMaterialProperty({
+                speed: 10 * Math.random(),
+              }),
+            })
+            layer_china.addOverlay(polyline)
+          }
+        })
+        viewer.addLayer(layer_china)
+      }
 
-
-</script>
+      DC.config.baseUrl = '/libs/dc-sdk/resources/'
+      const viewer = new DC.Viewer('viewer-container')
+      let baseLayer = DC.ImageryLayerFactory.createAMapImageryLayer({
+        style: 'img',
+      })
+      baseLayer.defaultBrightness = 0.05
+      viewer.addBaseLayer(baseLayer)
+      viewer.flyToPosition(
+        '112.25902819,29.43306223,8813200.25,355,-89.5',
+        () => {
+          loadChinaLine()
+        }
+      )
+    </script>
+  </body>
+</html>

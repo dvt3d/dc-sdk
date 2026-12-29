@@ -1,6 +1,3 @@
-/libs/
-/web/
-/pack/
-dist/*
-/**/*.ts
-
+dist/
+docs/.vitepress/
+node_modules/

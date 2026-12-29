@@ -2,14 +2,10 @@
 
 ## 框架安装
 
-`npm / yarn / pnpm`
-
-npm / yarn / pnpm 的方式安装，它能更好地和 `webpack` 打包工具配合使用。
+5.0 使用 TypeScript 开发，社区版无需授权。安装 SDK 后即可使用内置类型声明。
 
 ```shell
-npm install @dvgis/dc-sdk
-# yarn add @dvgis/dc-sdk
-# pnpm add @dvgis/dc-sdk
+pnpm add @dvgis/dc-sdk
 ```
 
 ```js
@@ -39,14 +35,14 @@ import '@dvgis/dc-sdk/dist/dc.min.css'
 
 ```html
 
-<div class="viewer-container" id="viewer-container"></div>
-<!-- id属性必须赋值，否则无法创建三维场景 -->
+<div id="viewer-container" style="height: 480px"></div>
 ```
 
 `构建三维场景`
 
 ```js
-let viewer = new DC.Viewer('viewer-container')
+DC.config.baseUrl = '/libs/dc-sdk/resources/'
+const viewer = new DC.Viewer('viewer-container')
 ```
 
 `运行效果` [更多示例](http://dc.dvgis.cn/#/examples)
@@ -56,11 +52,7 @@ let viewer = new DC.Viewer('viewer-container')
 
 ## 应用配置
 
-由于 DC 框架将 Cesium 静态资源默认路径设置为 `./libs/dc-sdk/resources/`，这样需将 `Cesium` 相关的静态资源文件: `Assets`、
-`Workers` 、`ThirdParty` 复制到工程的 `libs/dc-sdk/resources` 目录下以保证三维场景能够正常呈现,也可通过全局函数进行
-`Cesium` 相关的静态资源路基设置
-
-> `npm / yarn / pnpm`
+将 `node_modules/@dvgis/dc-sdk/dist/resources` 整体复制到应用的静态目录，例如 Vite 项目的 `public/libs/dc-sdk/resources`。浏览器应能从同一目录访问 `Assets`、`Workers` 和 `ThirdParty`。在创建 Viewer 之前设置 `DC.config.baseUrl`，末尾保留斜线。子目录部署时请加上应用路径前缀。
 
 `Webpack` [工程模板](https://github.com/cavencj/dc-vue-app)
 
@@ -136,9 +128,7 @@ module.exports = {
 `Vite` [工程模板](https://github.com/dvgis/dc-vite)
 
 ```shell
-npm install @dvgis/vite-plugin-dc
-# yarn add @dvgis/vite-plugin-dc
-# pnpm add @dvgis/vite-plugin-dc
+pnpm add @dvgis/vite-plugin-dc
 ```
 
 ```js
@@ -159,12 +149,28 @@ export default defineConfig({
 CDN 模式下开发时尽量不要使用 DC 为变量名或者命名空间，避免框架无法正常使用。
 :::
 
-## 代码提示
+## TypeScript 示例
 
-通过安装代码提示工具包，能够在开发过程中提示和自动完成框架内部的接口，更好地提高开发效率
+以下代码使用前面的容器和资源路径，可独立替换上面的场景初始化代码。经纬度使用度，海拔使用米。组件卸载时调用 `viewer.destroy()`。
 
-```shell
-npm install @dvgis/dc-sdk-types -D
-# yarn add @dvgis/dc-sdk-types -D
-# pnpm add @dvgis/dc-sdk-types -D
+```ts
+import { config, Viewer, VectorLayer, Point, Color } from '@dvgis/dc-sdk'
+import type { PositionLike, ViewerOptions } from '@dvgis/dc-sdk'
+import '@dvgis/dc-sdk/dist/dc.min.css'
+
+config.baseUrl = '/libs/dc-sdk/resources/'
+const options: ViewerOptions = { baseLayer: false }
+const viewer = new Viewer('viewer-container', options)
+const layer = new VectorLayer('places').addTo(viewer)
+const position: PositionLike = { lng: 116.4, lat: 39.9 }
+const marker = new Point(position)
+  .setStyle({ pixelSize: 14, color: Color.ORANGE })
+  .addTo(layer)
+viewer.flyToPosition([116.4, 39.9, 1000000, 0, -90])
 ```
+
+在仓库根目录运行 `pnpm install --frozen-lockfile` 和 `pnpm dev`，打开终端显示的地址，选择「基础开始 → TypeScript 点标记」。该示例使用全局 DC 并由 Vite 转译，源码位于 `examples/info/typescript.ts`。运行 `pnpm build:release` 可同时验证示例类型和发布包。
+
+### 示例数据
+
+「基础开始 → TypeScript 点标记」只需本地构建产物。在线底图、第三方地形和 3D Tiles 示例需要访问对应服务。历史 `examples/mini-scene` 页面使用外部模型或独立的 GeoJSON 数据，暂未列入导航。运行这些场景前请检查页面中的 `examples/data/` 地址，按实际部署位置配置 china、hpj、road_ljz、sz 和 sz_out 等数据文件。

@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
@@ -18,10 +18,11 @@
       </ul>
     </div>
     <script>
-
       DC.config.baseUrl = '../libs/dc-sdk/resources/'
 
+      let viewer
       function create() {
+        if (viewer) return
         viewer = new DC.Viewer('viewer-container')
         let baseLayer = DC.ImageryLayerFactory.createAMapImageryLayer({
           style: 'img',
@@ -30,8 +31,10 @@
         viewer.addBaseLayer(baseLayer)
       }
       function destroy() {
-        viewer.destroy()
+        viewer?.destroy()
+        viewer = undefined
       }
+      create()
     </script>
   </body>
 </html>

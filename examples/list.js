@@ -7,6 +7,7 @@ const EXAMPLE_LIST = [
         name: '开始',
         page: 'start.html',
       },
+      { name: 'TypeScript 点标记', page: 'typescript.html' },
       {
         name: '坐标参考-地理平铺',
         page: 'crs_geographic.html',
@@ -79,6 +80,10 @@ const EXAMPLE_LIST = [
     name: '场景设置',
     folder: 'setting',
     children: [
+      { name: '透明背景', page: 'background.html' },
+      { name: '销毁与重建', page: 'destroy.html' },
+      { name: '导出场景', page: 'export_scene.html' },
+      { name: '影像参数', page: 'param.html' },
       {
         name: '基础',
         page: 'base.html',
@@ -109,6 +114,7 @@ const EXAMPLE_LIST = [
     name: '场景事件',
     folder: 'event',
     children: [
+      { name: '相机移动结束', page: 'camera_move_end.html' },
       {
         name: '场景生命周期钩子',
         page: 'scene_hooks.html',
@@ -141,7 +147,7 @@ const EXAMPLE_LIST = [
   },
   {
     name: '在线地图',
-    folder: 'baseLayer',
+    folder: 'baselayer',
     children: [
       {
         name: '高德地图',
@@ -225,6 +231,8 @@ const EXAMPLE_LIST = [
     name: '要素图层',
     folder: 'layer',
     children: [
+      { name: 'CZML 图层', page: 'czml.html' },
+      { name: '动态图层', page: 'dynamic.html' },
       {
         name: '矢量图层',
         page: 'vector.html',
@@ -271,6 +279,8 @@ const EXAMPLE_LIST = [
     name: '矢量要素',
     folder: 'vector',
     children: [
+      { name: '动态模型', page: 'dynamic_model.html' },
+      { name: '流动墙体', page: 'wall_line_trail.html' },
       {
         name: '点',
         page: 'point_base.html',

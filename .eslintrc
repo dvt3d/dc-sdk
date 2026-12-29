@@ -1,23 +1,30 @@
 {
   "root": true,
-  "parser": "@babel/eslint-parser",
+  "parser": "@typescript-eslint/parser",
   "parserOptions": {
-    "sourceType": "module"
+    "sourceType": "module",
+    "ecmaVersion": "latest"
   },
   "env": {
     "es6": true,
     "node": true,
-    "browser": true
+    "browser": true,
+    "es2022": true
   },
-  "plugins": ["prettier"],
-  "extends": ["eslint:recommended", "plugin:prettier/recommended"],
+  "plugins": [
+    "prettier"
+  ],
+  "extends": [
+    "eslint:recommended",
+    "plugin:prettier/recommended"
+  ],
   "globals": {
     "__namespace": false,
-    "__cmdOut":false,
     "echarts": false,
     "mapv": false,
     "DC": false,
-    "Cesium": false
+    "Cesium": false,
+    "__VERSION__": "readonly"
   },
   "rules": {
     "global-require": 0,
@@ -28,9 +35,24 @@
     "no-unused-vars": 0,
     "no-trailing-spaces": 0,
     "no-mixed-spaces-and-tabs": 0,
-    "space-before-function-paren": [0, "always"],
+    "space-before-function-paren": [
+      0,
+      "always"
+    ],
     "no-multiple-empty-lines": 0,
     "no-prototype-builtins": 0,
-    "no-loss-of-precision":0
-  }
+    "no-loss-of-precision": 0
+  },
+  "overrides": [
+    {
+      "files": [
+        "**/*.ts"
+      ],
+      "rules": {
+        "no-undef": "off",
+        "no-redeclare": "off",
+        "no-dupe-class-members": "off"
+      }
+    }
+  ]
 }

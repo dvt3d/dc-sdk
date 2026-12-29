@@ -28,25 +28,23 @@ Tips：本框架是 JS+GIS 的框架包。开发者需要有一定的前端技�
 ## 运行示例
 
 ```shell
-  yarn run build
-  yarn run server
+pnpm install --frozen-lockfile
+pnpm dev
 ```
+
+使用 Node.js 24 和 package.json 指定的 pnpm 版本。开发服务器默认端口为 8081。打开 `/info/typescript.html` 查看点标记示例。运行 `pnpm build:release` 构建并验证发布包，`pnpm server` 预览产物，`pnpm docs:build` 构建文档。
 
 ## 安装
 
-`NPM / YARN` **_`(推荐使用)`_**
-
-NPM / YARN 的方式安装，它能更好地和 `webpack` 打包工具配合使用。
+5.0 自带 TypeScript 声明。社区版无需授权。
 
 ```shell
-yarn add @dvgis/dc-sdk
--------------------------
-npm install @dvgis/dc-sdk
+pnpm add @dvgis/dc-sdk
 ```
 
 ```js
-import * as DC from '@dvgis/dc-sdk/' 
-import '@dvgis/dc-sdk/dist/dc.min.css' 
+import * as DC from '@dvgis/dc-sdk'
+import '@dvgis/dc-sdk/dist/dc.min.css'
 ```
 
 `CDN`
@@ -54,7 +52,7 @@ import '@dvgis/dc-sdk/dist/dc.min.css'
 [Resources 下载链接](https://github.com/dvgis/dc-sdk/releases)
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@dvgis/dc-sdk/dist/dc.base.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@dvgis/dc-sdk/dist/dc.min.js"></script>
 <link
   href="https://cdn.jsdelivr.net/npm/@dvgis/dc-sdk/dist/dc.min.css"
   rel="stylesheet"
@@ -68,7 +66,7 @@ import '@dvgis/dc-sdk/dist/dc.min.css'
 
 ## 配置
 
-> 配置主要用于 `NPM / YARN` 的方式
+创建场景前将 SDK 的 resources 目录复制到应用的静态目录。
 
 由于框架将Cesium静态资源默认路径设置为 `./libs/dc-sdk/resources/`，这样需将 `Cesium` 相关的静态资源文件: `Assets`、`Workers` 、`ThirdParty` 复制到工程的 `libs/dc-sdk/resources` 目录下以保证三维场景能够正常呈现,也可通过全局函数进行 `Cesium` 相关的静态资源路基设置
 
@@ -165,10 +163,17 @@ export default defineConfig({
 
 ## 开始
 
-```js
-DC.ready().then(() => {
-  let viewer = new DC.Viewer(divId)
-})
+```html
+<div id="map" style="height: 480px"></div>
+```
+
+```ts
+DC.config.baseUrl = '/libs/dc-sdk/resources/'
+const viewer = new DC.Viewer('map')
+const layer = new DC.VectorLayer('places').addTo(viewer)
+const locationWgs84: DC.PositionLike = { lng: 116.4, lat: 39.9 }
+new DC.Point(locationWgs84).setStyle({ pixelSize: 14 }).addTo(layer)
+viewer.flyToPosition([116.4, 39.9, 1000000, 0, -90])
 ```
 
 ## 示例

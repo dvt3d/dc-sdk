@@ -30,20 +30,18 @@ Tips：This SDK is JS+GIS framework package. Developers need to have some front-
 ## Run examples
 
 ```shell
-  yarn run build
-  yarn run server
+pnpm install --frozen-lockfile
+pnpm dev
 ```
+
+Use Node.js 24 and the pnpm version pinned in package.json. The dev server defaults to port 8081. Open `/info/typescript.html` for a typed marker example. Run `pnpm build:release` to build and test the package, `pnpm server` to preview it, and `pnpm docs:build` to build the docs.
 
 ## Installation
 
-`NPM / YARN` **_`(Recommend)`_**
-
-Installing with NPM or YARN is recommended and it works seamlessly with webpack.
+DC-SDK 5.0 includes TypeScript declarations. The community build requires no activation.
 
 ```shell
-yarn add @dvgis/dc-sdk
--------------------------
-npm install @dvgis/dc-sdk
+pnpm add @dvgis/dc-sdk
 ```
 
 ```js
@@ -70,7 +68,7 @@ Please put the resources in the project root directory libs/dc-sdk, if you put i
 
 ## Configuration
 
-> The configuration is mainly used in the `NPM / YARN` way
+Copy the SDK resources into the public directory before creating a viewer.
 
 Since the `DC` framework sets `CESIUM_BASE_URL` to `./libs/dc-sdk/resources/` , you need to copy `Cesium` related static resources files: `Assets` , `Workers` , `ThirdParty `to `libs/dc-sdk/resources` directory of the project to ensure that the 3D scene can be rendered properly. You can also use `DC.config.baseUrl` to set the static resource base related to `Cesium` .
 
@@ -161,11 +159,17 @@ export default defineConfig({
 
 ## Start
 
-```js
-global.DC = DC
-DC.ready({}).then(()=>{
-    let viewer = new DC.Viewer()
-})
+```html
+<div id="map" style="height: 480px"></div>
+```
+
+```ts
+DC.config.baseUrl = '/libs/dc-sdk/resources/'
+const viewer = new DC.Viewer('map')
+const layer = new DC.VectorLayer('places').addTo(viewer)
+const locationWgs84: DC.PositionLike = { lng: 116.4, lat: 39.9 }
+new DC.Point(locationWgs84).setStyle({ pixelSize: 14 }).addTo(layer)
+viewer.flyToPosition([116.4, 39.9, 1000000, 0, -90])
 ```
 
 ## Demo

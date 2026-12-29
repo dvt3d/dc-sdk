@@ -8,12 +8,11 @@
 
 ```html
 
-<div id="viewer-container"></div>
+<div id="viewer-container" style="height: 480px"></div>
 ```
 
 ```js
-let viewer = DC.Viewer('viewer-container')
-global.viewer = viewer // 添加到全局变量
+const viewer = new DC.Viewer('viewer-container')
 ```
 
 :::warning
@@ -28,7 +27,7 @@ global.viewer = viewer // 添加到全局变量
   构造函数
 
   - 参数
-    - `{String | Cesium.Viewer } container`：容器
+    - `{string | Cesium.Viewer | Cesium.CesiumWidget} container` 为容器 ID 或已有的 Cesium 实例
     - `{Object} options`：属性
   - 返回值 `viewer`
 

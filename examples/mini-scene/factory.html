@@ -1,15 +1,35 @@
-<div id="viewer-container" class="viewer-container"></div>
-<script>
-       DC.config.baseUrl = '../libs/dc-sdk/resources/'
-      let viewer = new DC.Viewer('viewer-container')
-    viewer.setOptions({
-      shadows:true,
-      globe:{
-        baseColor:DC.Color.BLACK
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>dc-example</title>
+    <script src="/libs/dc-sdk/dc.min.js"></script>
+    <link href="/libs/dc-sdk/dc.min.css" type="text/css" rel="stylesheet" />
+    <link href="../index.css" type="text/css" rel="stylesheet" />
+    <style>
+      .viewer-container {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
       }
-    })
-    let layer = new DC.TilesetLayer('layer').addTo(viewer)
-    let fs = `
+    </style>
+  </head>
+
+  <body>
+    <div id="viewer-container" class="viewer-container"></div>
+    <script>
+      DC.config.baseUrl = '/libs/dc-sdk/resources/'
+      const viewer = new DC.Viewer('viewer-container')
+      viewer.setOptions({
+        shadows: true,
+        globe: {
+          baseColor: DC.Color.BLACK,
+        },
+      })
+      let layer = new DC.TilesetLayer('layer').addTo(viewer)
+      let fs = `
        varying vec3 v_positionEC;
        void main(void){
            vec4 position = czm_inverseModelView * vec4(v_positionEC,1); // 位置
@@ -23,47 +43,47 @@
            gl_FragColor.rgb += gl_FragColor.rgb * (1.0 - diff);
        }
       `
-    let tileset1 = new DC.Tileset(
-      '//lab.earthsdk.com/model/27af3f70003311eaae02359b3e5d0653/tileset.json'
-    )
+      let tileset1 = new DC.Tileset(
+        '//lab.earthsdk.com/model/27af3f70003311eaae02359b3e5d0653/tileset.json'
+      )
 
-    tileset1.setCustomShader(fs)
+      tileset1.setCustomShader(fs)
 
-    let tileset2 = new DC.Tileset(
-      '//lab.earthsdk.com/model/212bc470003311eaae02359b3e5d0653/tileset.json'
-    )
-    tileset2.setCustomShader(fs)
+      let tileset2 = new DC.Tileset(
+        '//lab.earthsdk.com/model/212bc470003311eaae02359b3e5d0653/tileset.json'
+      )
+      tileset2.setCustomShader(fs)
 
-    let tileset3 = new DC.Tileset(
-      '//lab.earthsdk.com/model/1b91bf10003311eaae02359b3e5d0653/tileset.json'
-    )
-    tileset3.setCustomShader(fs)
-    layer
-      .addOverlay(tileset1)
-      .addOverlay(tileset2)
-      .addOverlay(tileset3)
-    let layer1 = new DC.VectorLayer('layer1')
-    viewer.addLayer(layer1)
-    let circle = new DC.Circle('116.38789554,39.89911368',500)
-    circle.setStyle({
-      material: new DC.ImageMaterialProperty({
-        image: '../assets/icon/circleScan.png',
-        color: new DC.Color(0, 1.0, 1.0,0.8),
-        transparent: true,
-      }),
-      perPositionHeight: true,
-      outline: true,
-      outlineColor: new DC.Color(0, 1.0, 1.0,0.8)
-    })
-    circle.rotateAmount = 3
-    layer1.addOverlay(circle)
-    let layer2 = new DC.PrimitiveLayer('layer').addTo(viewer)
-    let scanCircle= new DC.ScanCirclePrimitive('116.3994748,39.90784756',800)
-    scanCircle.setStyle({
-      color:new DC.Color(0, 1.0, 1.0,0.5)
-    })
-    layer2.addOverlay(scanCircle)
-    viewer.flyToPosition('116.3904847,39.8773787,2807.38,0,-48.89')
-  }
-
-</script>
+      let tileset3 = new DC.Tileset(
+        '//lab.earthsdk.com/model/1b91bf10003311eaae02359b3e5d0653/tileset.json'
+      )
+      tileset3.setCustomShader(fs)
+      layer.addOverlay(tileset1).addOverlay(tileset2).addOverlay(tileset3)
+      let layer1 = new DC.VectorLayer('layer1')
+      viewer.addLayer(layer1)
+      let circle = new DC.Circle('116.38789554,39.89911368', 500)
+      circle.setStyle({
+        material: new DC.ImageMaterialProperty({
+          image: '../assets/icon/circleScan.png',
+          color: new DC.Color(0, 1.0, 1.0, 0.8),
+          transparent: true,
+        }),
+        perPositionHeight: true,
+        outline: true,
+        outlineColor: new DC.Color(0, 1.0, 1.0, 0.8),
+      })
+      circle.rotateAmount = 3
+      layer1.addOverlay(circle)
+      let layer2 = new DC.PrimitiveLayer('layer').addTo(viewer)
+      let scanCircle = new DC.ScanCirclePrimitive(
+        '116.3994748,39.90784756',
+        800
+      )
+      scanCircle.setStyle({
+        color: new DC.Color(0, 1.0, 1.0, 0.5),
+      })
+      layer2.addOverlay(scanCircle)
+      viewer.flyToPosition('116.3904847,39.8773787,2807.38,0,-48.89')
+    </script>
+  </body>
+</html>
