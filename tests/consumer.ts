@@ -1,6 +1,7 @@
 import {
   Math as GeoMath,
   Billboard,
+  MouseEvent,
   Point,
   Position,
   VectorLayer,
@@ -21,6 +22,13 @@ billboard.size = [24, 32]
 billboard.addTo(layer)
 const globalPoint: DC.Point = point
 globalPoint.remove()
+const mouse = new MouseEvent(viewer, {
+  enableMouseOver: true,
+  enableMouseMovePick: true,
+})
+mouse.destroy()
+// @ts-expect-error Movement picking requires a boolean.
+new MouseEvent(viewer, { enableMouseMovePick: 'true' })
 viewer.destroy()
 
 // @ts-expect-error Longitude must be numeric.

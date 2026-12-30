@@ -12,7 +12,7 @@ import Event from '../Event'
 
 type MouseInfo = Omit<PointerInfo, 'target'> & { target?: unknown }
 type PickInfo = ReturnType<MouseEvent['_getTargetInfo']>
-type HoverInfo = MouseInfo & PickInfo
+type PointerHit = MouseInfo & PickInfo
 
 /** Routes Cesium canvas input to SDK overlays, layers and the viewer. */
 class MouseEvent extends Event {
@@ -23,7 +23,7 @@ class MouseEvent extends Event {
   _viewer: Viewer
 
   /** Last pointer sample for each hovered overlay, including drilled hits. */
-  _selected: Map<Overlay, HoverInfo> = new Map()
+  _selected: Map<Overlay, PointerHit> = new Map()
 
   /** Legacy attributes added by the last feature pick, keyed by attribute bag. */
   _featureAttrs: WeakMap<object, Map<string, unknown>> = new WeakMap()
@@ -126,7 +126,7 @@ class MouseEvent extends Event {
   }
 
   /**
-   * Add default event for the viewer.
+   * Routes button, movement and wheel input to the corresponding SDK handlers.
    */
   _addDefaultEvent(): void {
     for (const type of [
@@ -147,9 +147,9 @@ class MouseEvent extends Event {
   }
 
   /**
-   * Offsets the pointer coordinates relative to the viewer canvas.
+   * Compensates for CSS scaling on each visible canvas axis.
    * @param position Pixel coordinates relative to the canvas.
-   * @returns Pointer position corrected for the viewer offset.
+   * @returns Canvas pixels, retaining the original coordinate on zero-size axes.
    */
   _adjustPosition(position: C.Cartesian2) {
     const canvas = this._viewer.canvas
@@ -241,7 +241,7 @@ class MouseEvent extends Event {
   }
 
   /**
-   * Resolves the owning layer and overlay without scanning layers for empty picks.
+   * Resolves SDK owners and refreshes legacy attributes for distinct hits.
    * @param target Raw Cesium pick.
    * @param seen Overlays already sampled at this pixel, skipped for attribute updates.
    * @returns SDK owners and feature metadata for this specific target.
@@ -299,15 +299,15 @@ class MouseEvent extends Event {
       this._featureAttrs.delete(attr)
     }
     if (!feature) return undefined
-    const properties: Record<string, unknown> = Object.create(null)
+    const properties: [string, unknown][] = []
     const added = new Map<string, unknown>()
     for (const key of feature.getPropertyIds()) {
       const value: unknown = feature.getProperty(key)
-      properties[key] = value
+      properties.push([key, value])
       if (!(key in attr) && Reflect.set(attr, key, value)) added.set(key, value)
     }
     this._featureAttrs.set(attr, added)
-    return { ...properties }
+    return Object.fromEntries(properties)
   }
 
   /**
@@ -337,7 +337,7 @@ class MouseEvent extends Event {
    */
   _raiseEvent(
     type: EventKey,
-    info: HoverInfo,
+    info: PointerHit,
     drilled: PickInfo[] = [],
     primary: boolean = true
   ): void {
@@ -378,9 +378,10 @@ class MouseEvent extends Event {
    * Compares hover sets and reports exits at the last valid sample before entries.
    * @param info Current pointer sample, omitted when leaving the canvas.
    */
-  _handleMouseOver(info?: HoverInfo): void {
+  _handleMouseOver(info?: PointerHit): void {
     const previous = this._selected
-    const current = new Map<Overlay, HoverInfo>()
+    if (!info?.overlay && !previous.size) return
+    const current = new Map<Overlay, PointerHit>()
     if (info?.overlay) {
       current.set(info.overlay, info)
       if (info.overlay.allowDrillPicking) {
@@ -394,12 +395,14 @@ class MouseEvent extends Event {
     }
     this._selected = current
     for (const [overlay, last] of previous) {
-      if (!current.has(overlay))
+      if (!current.has(overlay)) {
         this._raiseEvent(MouseEventType.MOUSE_OUT, last)
+      }
     }
     for (const [overlay, next] of current) {
-      if (!previous.has(overlay))
+      if (!previous.has(overlay)) {
         this._raiseEvent(MouseEventType.MOUSE_OVER, next)
+      }
     }
   }
 
@@ -435,8 +438,9 @@ class MouseEvent extends Event {
     }
     const info = { ...sample, ...this._getTargetInfo(sample.target) }
     this._raiseEvent(MouseEventType.MOUSE_MOVE, info)
-    if (this._enableMouseMovePick && this._enableMouseOver)
+    if (this._enableMouseMovePick && this._enableMouseOver) {
       this._handleMouseOver(info)
+    }
   }
 
   /**

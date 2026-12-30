@@ -76,6 +76,13 @@ let turf = DC.getLib('turf')
 
 **_`DC.MouseEventType.MOUSE_OUT`_**: 覆盖物鼠标移出事件
 
+#### 鼠标事件参数
+
+- 开启覆盖物的 `allowDrillPicking` 后，同一像素下的每个覆盖物只接收一次点击。回调中的 `target`、`overlay` 和 `layer` 对应当前命中的对象。`position` 仍是该像素的深度拾取结果。
+- 开启场景的 `enableEventPropagation` 后，穿透命中的覆盖物也会把点击事件传给所属图层。场景只接收一次最上层目标的点击事件。
+- 同时开启 `enableMouseMovePick` 和 `enableMouseOver` 后，移出覆盖物或画布会触发 `MOUSE_OUT`，回调中的坐标取自最后一次命中该覆盖物的位置。
+- 拾取 3D Tiles 构件时，使用 `e.featureProperties` 读取本次命中的构件属性。旧代码仍可通过 `e.overlay.attr` 读取不与业务字段重名的属性。切换构件时，SDK 会清除上一个构件写入且未被修改的字段。若原先依赖构件属性覆盖同名业务字段，请改用 `e.featureProperties`。
+
 ### SceneEventType
 
 **_`DC.SceneEventType.CAMERA_MOVE_END`_**: 相机移动完成
